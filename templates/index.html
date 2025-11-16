@@ -1,116 +1,94 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="it" class="">
 <head>
-  <meta charset="UTF-8">
-  <title>ToDo App</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
-
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ToDo Tailwind</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    @keyframes fadeUp {
-      0% { opacity: 0; transform: translateY(20px); }
-      100% { opacity: 1; transform: translateY(0); }
-    }
-    .animate-fadeUp { animation: fadeUp 0.5s ease-out forwards; }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: scale(0.95); }
-      to { opacity: 1; transform: scale(1); }
-    }
-    .animate-fadeIn { animation: fadeIn 0.25s ease-in-out; }
+    @keyframes fadeUp { from {opacity:0; transform:translateY(12px);} to {opacity:1; transform:none;} }
+    .animate-fadeUp { animation: fadeUp 0.35s ease-out both; }
   </style>
 </head>
-<body class="min-h-screen bg-gradient-to-br from-emerald-50 to-teal-100 flex justify-center p-2 sm:p-4">
+<body class="min-h-screen bg-gradient-to-br from-emerald-50 to-teal-100 flex justify-center p-3">
 
-  <div class="absolute top-[1%] w-full max-w-2xl mx-4 bg-white rounded-3xl shadow-[0_10px_40px_rgba(0,0,0,0.1)] p-6 sm:p-8 animate-fadeUp">
-    <h1 class="text-2xl sm:text-3xl font-bold text-center text-emerald-600 mb-5 drop-shadow-sm">
-      📋 Lista della Spesa 🛒
-    </h1>
+  <div class="w-full max-w-2xl mx-4 mt-2 sm:mt-6 bg-white rounded-3xl shadow-lg p-4 sm:p-6 animate-fadeUp">
 
-    <!-- Form Aggiungi -->
-    <form action="/add" method="post" class="flex flex-col sm:flex-row gap-3 mb-6">
-      <input type="text" name="task"
-        class="flex-1 px-3 py-2 sm:px-4 sm:py-2 border border-emerald-300 rounded-xl focus:ring-2 focus:ring-emerald-400 focus:outline-none text-sm sm:text-base"
-        placeholder="Aggiungi un task..." required>
-      <button type="submit"
-        class="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold px-4 py-2 rounded-xl transition-all duration-200 shadow text-sm sm:text-base">
-        ➕ Aggiungi
-      </button>
+    <div class="flex items-center justify-between mb-4">
+      <h1 class="text-xl sm:text-2xl font-bold text-emerald-600">📋 Lista della Spesa 🛒</h1>
+
+      <div class="flex items-center gap-2">
+        <button id="darkToggle" title="Toggle dark" class="px-2 py-1 rounded bg-gray-200 text-sm">🌙</button>
+      </div>
+    </div>
+
+    <!-- add form -->
+    <form id="addForm" action="/add" method="post" enctype="multipart/form-data" class="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
+      <input name="task" type="text" placeholder="Aggiungi un task..." required
+             class="flex-1 px-3 py-2 border border-emerald-200 rounded-lg focus:ring-2 focus:ring-emerald-300">
+      <label class="flex items-center gap-2 text-sm">
+        <input id="addImageInput" name="image" type="file" accept="image/*" class="hidden">
+        <span id="addImageBtn" class="px-3 py-2 bg-white border rounded-lg cursor-pointer text-sm">📷 Carica</span>
+      </label>
+      <button type="submit" class="bg-emerald-500 text-white px-4 py-2 rounded-lg">➕ Aggiungi</button>
     </form>
 
-    <!-- Lista -->
-    <ul class="space-y-3">
-      {% for id, task_content in tasks %}
-      <li class="flex flex-col sm:flex-row justify-between sm:items-center gap-2 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl px-4 py-3 transition-all duration-200 shadow-sm">
-        <span class="text-gray-800 font-medium text-sm sm:text-base break-words">{{ task_content }}</span>
+    <!-- preview small -->
+    <div id="addPreview" class="mt-3 hidden">
+      <p class="text-sm text-gray-600 mb-2">Anteprima immagine:</p>
+      <img id="addPreviewImg" src="" class="w-32 h-32 object-cover rounded-lg border">
+    </div>
+
+    <!-- list -->
+    <ul class="mt-5 space-y-3">
+      {% for row in tasks %}
+      <li class="bg-emerald-50 border border-emerald-100 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          {% if row['image'] %}
+            <img src="{{ url_for('static', filename='uploads/' + row['image']) }}" class="w-20 h-20 object-cover rounded-lg border shadow">
+          {% endif %}
+          <div>
+            <div class="font-medium text-gray-800 break-words">{{ row['task'] }}</div>
+          </div>
+        </div>
+
         <div class="flex gap-2">
-          <button type="button"
-            class="bg-yellow-400 hover:bg-yellow-500 text-white px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold shadow transition"
-            data-bs-toggle="modal"
-            data-bs-target="#editModal"
-            data-task-id="{{ id }}"
-            data-task-content="{{ task_content }}">
-            ✏️ Modifica
-          </button>
-          <a href="/delete/{{ id }}"
-            class="bg-red-500 hover:bg-red-600 text-white px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold shadow transition">
-            🗑️ Elimina
-          </a>
+          <a href="{{ url_for('edit', task_id=row['id']) }}" class="px-3 py-1 rounded bg-yellow-400 text-white">✏️ Modifica</a>
+          <a href="{{ url_for('delete_task', task_id=row['id']) }}" class="px-3 py-1 rounded bg-red-500 text-white">🗑️ Elimina</a>
         </div>
       </li>
       {% endfor %}
     </ul>
   </div>
 
-  <!-- Modal -->
-  <div id="editModal"
-       class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 hidden z-50 transition-opacity duration-300">
-    <div class="bg-white rounded-2xl shadow-xl w-11/12 sm:w-full max-w-md p-5 sm:p-6 animate-fadeIn mx-3">
-      <h2 class="text-xl sm:text-2xl font-semibold text-emerald-600 mb-4">Modifica Task</h2>
-      <form id="editForm" method="POST" class="space-y-4">
-        <input type="text" id="taskContentInput" name="task"
-               class="w-full border border-emerald-300 rounded-xl px-3 py-2 sm:px-4 sm:py-2 focus:ring-2 focus:ring-emerald-400 focus:outline-none text-sm sm:text-base"
-               required>
-        <div class="flex justify-end gap-3">
-          <button type="button" id="cancelBtn"
-                  class="bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded-xl font-semibold transition text-sm sm:text-base">
-            Annulla
-          </button>
-          <button type="submit"
-                  class="bg-emerald-500 hover:bg-emerald-600 text-white px-5 py-2 rounded-xl font-semibold transition text-sm sm:text-base">
-            Salva
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
+<script>
+  // dark mode toggle (persist)
+  const htmlEl = document.documentElement;
+  const toggle = document.getElementById('darkToggle');
+  const userPref = localStorage.getItem('darkMode');
+  if (userPref === 'true') htmlEl.classList.add('dark');
 
-  <!-- Script Modal -->
-  <script>
-    const editModal = document.getElementById('editModal');
-    const cancelBtn = document.getElementById('cancelBtn');
+  toggle.addEventListener('click', () => {
+    htmlEl.classList.toggle('dark');
+    localStorage.setItem('darkMode', htmlEl.classList.contains('dark'));
+  });
 
-    document.querySelectorAll('[data-bs-toggle="modal"]').forEach(button => {
-      button.addEventListener('click', () => {
-        const taskId = button.getAttribute('data-task-id');
-        const taskContent = button.getAttribute('data-task-content');
-        const modalForm = document.getElementById('editForm');
-        modalForm.action = `/update/${taskId}`;
-        document.getElementById('taskContentInput').value = taskContent;
-        editModal.classList.remove('hidden');
-      });
-    });
+  // add image input
+  const addImageBtn = document.getElementById('addImageBtn');
+  const addInput = document.getElementById('addImageInput');
+  const addPreview = document.getElementById('addPreview');
+  const addPreviewImg = document.getElementById('addPreviewImg');
 
-    cancelBtn.addEventListener('click', () => {
-      editModal.classList.add('hidden');
-    });
-
-    // Chiudi il modal cliccando fuori
-    editModal.addEventListener('click', (e) => {
-      if (e.target === editModal) editModal.classList.add('hidden');
-    });
-  </script>
+  addImageBtn.addEventListener('click', () => addInput.click());
+  addInput.addEventListener('change', (e) => {
+    const f = e.target.files[0];
+    if (!f) { addPreview.classList.add('hidden'); return; }
+    const url = URL.createObjectURL(f);
+    addPreviewImg.src = url;
+    addPreview.classList.remove('hidden');
+  });
+</script>
 
 </body>
 </html>
+

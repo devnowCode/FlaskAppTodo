@@ -1,27 +1,22 @@
-# Usa un'immagine Python leggera compatibile ARM/x86
+# lightweight python image compatible arm/x86
 FROM python:3.9-slim
 
-# Imposta la directory di lavoro
 WORKDIR /app
 
-# Copia i file del progetto nel container
-COPY . /app
+RUN apt-get update && apt-get install -y \
+    gcc libjpeg-dev zlib1g-dev \
+  && rm -rf /var/lib/apt/lists/*
 
-# Crea una cartella persistente per il database
-RUN mkdir -p /app/data
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
-# Installa Flask (puoi aggiungere altre dipendenze in un requirements.txt)
-RUN pip install --no-cache-dir flask
+COPY . .
 
-# Imposta una variabile d'ambiente per il percorso del DB
+RUN mkdir -p /app/data /app/static/uploads
+
 ENV DB_FILE=/app/data/tasks.db
-
-# Verifica che SQLite sia disponibile
-RUN python -c "import sqlite3; print('SQLite funziona correttamente!')"
-
-# Espone la porta 5000
+ENV UPLOAD_FOLDER=/app/static/uploads
 EXPOSE 5000
 
-# Avvia l'app Flask
 CMD ["python", "app.py"]
 

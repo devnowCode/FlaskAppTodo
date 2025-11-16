@@ -1,0 +1,33 @@
+
+
+Build & Push multi-arch (comandi)
+Usa buildx per creare immagine multi-arch e pushare su Docker Hub.
+
+# crea builder la prima volta
+docker buildx create --name multi --use
+docker buildx inspect --bootstrap
+
+# build + push per linux/amd64, linux/arm64, linux/arm/v7
+docker buildx build --platform linux/amd64,linux/arm64,linux/arm/v7 \
+  -t stefanocarrara81/todo-flask-tailwind:latest \
+  --push .
+
+
+Eseguire il container con volumi persistenti
+Consiglio di usare volumi Docker (non bind mount obbligatoriamente):docker run -d \
+  -p 5000:5000 \
+  -v todo_data:/app/data \
+  -v todo_uploads:/app/static/uploads \
+  --name todo \
+  stefanocarrara81/todo-flask-tailwind:latest
+
+
+oppure bind-mount su host:
+mkdir -p ~/todo/data ~/todo/uploads
+docker run -d -p 5000:5000 \
+  -v ~/todo/data:/app/data \
+  -v ~/todo/uploads:/app/static/uploads \
+  --name todo \
+  stefanocarrara81/todo-flask-tailwind:latest
+
+
